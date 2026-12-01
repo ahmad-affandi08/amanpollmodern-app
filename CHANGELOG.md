@@ -2,6 +2,19 @@
 
 Aturan penomoran dan langkah rilis ada di [VERSIONING.md](VERSIONING.md). Entri terbaru di atas.
 
+## [1.3.3] - 2026-12-01
+
+### Baru
+- **Ubah item checklist** (Master Nama Alat → Checklist Maintenance): teks item bisa diperbaiki langsung di daftar, tanpa hapus lalu tambah ulang.
+
+### Diperbaiki
+- Tombol hapus (dan ubah) item checklist kini **selalu terlihat**. Sebelumnya hanya muncul saat kursor diarahkan, sehingga tidak terlihat di HP.
+- **Item checklist dobel dicegah**: teks yang sama (tanpa membedakan huruf besar/kecil) pada alat dan kategori yang sama ditolak, dan tombol tambah tidak bisa terkirim dua kali lewat ketukan ganda.
+  Item dobel yang sudah ada sebelumnya tidak dihapus otomatis; hapus manual. Item yang sudah dipakai di hasil pemeliharaan tetap tidak bisa dihapus.
+
+### Catatan deploy
+- Tidak ada migrasi baru.
+
 ## [1.3.2] - 2026-11-21
 
 ### Diperbaiki
