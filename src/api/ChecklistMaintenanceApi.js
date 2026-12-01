@@ -11,6 +11,11 @@ const ChecklistMaintenanceApi = {
     return response.data;
   },
 
+  update: async (id, keterangan) => {
+    const response = await axiosClient.put(`/checklist-maintenance/${id}`, { keterangan });
+    return response.data;
+  },
+
   delete: async (id) => {
     const response = await axiosClient.delete(`/checklist-maintenance/${id}`);
     return response.data;

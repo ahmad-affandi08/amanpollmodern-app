@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { refreshAllData } from '../../../../lib/queryClient';
 import ReactDOM from 'react-dom';
-import { X, Plus } from 'lucide-react';
+import { X, Plus, Pencil, Trash2, Check } from 'lucide-react';
 import KategoriChecklistApi from '../../../../api/KategoriChecklistApi';
 import ChecklistMaintenanceApi from '../../../../api/ChecklistMaintenanceApi';
 import ConfirmDialog from '../../../../components/Alert/Alert';
@@ -22,6 +22,10 @@ export default function ChecklistMaintenanceModal({ isOpen, onClose, toolData })
   const [newItemText, setNewItemText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [editingId, setEditingId] = useState(null);
+  const [editText, setEditText] = useState('');
+  // Kunci sinkron: dua ketukan beruntun bisa lolos sebelum state `submitting` sempat dirender ulang.
+  const busyRef = useRef(false);
 
   const toolId = toolData?.id;
 
@@ -32,6 +36,7 @@ export default function ChecklistMaintenanceModal({ isOpen, onClose, toolData })
       setNewItemText('');
       setActiveTab(null);
       setDeleteTarget(null);
+      setEditingId(null);
       return undefined;
     }
 
@@ -69,8 +74,14 @@ export default function ChecklistMaintenanceModal({ isOpen, onClose, toolData })
   const handleAddItem = async (e) => {
     e.preventDefault();
     const keterangan = newItemText.trim();
-    if (!keterangan || !activeTab || submitting) return;
+    if (!keterangan || !activeTab || busyRef.current) return;
 
+    if (checklists.some((item) => getItemCategoryId(item) === Number(activeTab) && item.keterangan.trim().toLowerCase() === keterangan.toLowerCase())) {
+      showToast('Item checklist ini sudah ada pada kategori tersebut', 'warning');
+      return;
+    }
+
+    busyRef.current = true;
     setSubmitting(true);
     try {
       const response = await ChecklistMaintenanceApi.create({
@@ -92,6 +103,37 @@ export default function ChecklistMaintenanceModal({ isOpen, onClose, toolData })
       console.error(error);
       showToast(error.response?.data?.message || 'Gagal menambahkan item', 'error');
     } finally {
+      busyRef.current = false;
+      setSubmitting(false);
+    }
+  };
+
+  const startEdit = (item) => {
+    setEditingId(item.id);
+    setEditText(item.keterangan);
+  };
+
+  const handleSaveEdit = async (item) => {
+    const keterangan = editText.trim();
+    if (!keterangan || busyRef.current) return;
+    if (keterangan === item.keterangan) {
+      setEditingId(null);
+      return;
+    }
+
+    busyRef.current = true;
+    setSubmitting(true);
+    try {
+      const response = await ChecklistMaintenanceApi.update(item.id, keterangan);
+      await refreshAllData();
+      setChecklists((prev) => prev.map((row) => (row.id === item.id ? { ...row, keterangan: response.data?.keterangan ?? keterangan } : row)));
+      setEditingId(null);
+      showToast('Item berhasil diubah', 'success');
+    } catch (error) {
+      console.error(error);
+      showToast(error.response?.data?.message || 'Gagal mengubah item', 'error');
+    } finally {
+      busyRef.current = false;
       setSubmitting(false);
     }
   };
@@ -171,17 +213,69 @@ export default function ChecklistMaintenanceModal({ isOpen, onClose, toolData })
                 <EmptyState compact title="Belum ada item checklist" description="Tambahkan pertanyaan baru di bawah" />
               ) : (
                 filteredItems.map(item => (
-                  <div key={item.id} className="group flex items-center justify-between p-3 bg-[#F0F9FA] rounded-xl border border-transparent hover:border-brand-primary/20 transition-all">
-                    <span className="font-medium text-text-dark text-left text-sm">{item.keterangan}</span>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(item)}
-                      className="p-1.5 bg-red-100 text-red-600 rounded-lg opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-red-600 hover:text-white transition-all transform hover:scale-105 shadow-sm"
-                      title="Hapus item"
-                      aria-label="Hapus item"
-                    >
-                      <X size={14} />
-                    </button>
+                  <div key={item.id} className="flex items-center justify-between gap-2 p-3 bg-[#F0F9FA] rounded-xl border border-transparent hover:border-brand-primary/20 transition-all">
+                    {editingId === item.id ? (
+                      <>
+                        <input
+                          type="text"
+                          autoFocus
+                          maxLength={500}
+                          value={editText}
+                          onChange={(e) => setEditText(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') { e.preventDefault(); handleSaveEdit(item); }
+                            if (e.key === 'Escape') setEditingId(null);
+                          }}
+                          aria-label="Ubah item checklist"
+                          className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm font-medium text-text-dark outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
+                        />
+                        <div className="flex shrink-0 items-center">
+                          <button
+                            type="button"
+                            onClick={() => handleSaveEdit(item)}
+                            disabled={submitting || !editText.trim()}
+                            title="Simpan"
+                            aria-label="Simpan perubahan"
+                            className="grid h-9 w-9 place-items-center rounded-lg text-emerald-600 transition-colors hover:bg-emerald-50 disabled:opacity-40"
+                          >
+                            <Check size={18} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingId(null)}
+                            title="Batal"
+                            aria-label="Batal ubah"
+                            className="grid h-9 w-9 place-items-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                          >
+                            <X size={18} />
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <span className="min-w-0 flex-1 break-words text-left text-sm font-medium text-text-dark">{item.keterangan}</span>
+                        <div className="flex shrink-0 items-center">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(item)}
+                            title="Ubah item"
+                            aria-label="Ubah item"
+                            className="grid h-9 w-9 place-items-center rounded-lg text-gray-500 transition-colors hover:bg-white hover:text-brand-primary"
+                          >
+                            <Pencil size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(item)}
+                            title="Hapus item"
+                            aria-label="Hapus item"
+                            className="grid h-9 w-9 place-items-center rounded-lg text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 ))
               )}
