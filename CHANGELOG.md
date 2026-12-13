@@ -2,6 +2,15 @@
 
 Aturan penomoran dan langkah rilis ada di [VERSIONING.md](VERSIONING.md). Entri terbaru di atas.
 
+## [1.4.0] - 2026-12-14
+
+### Baru
+- **Kode alat** di Master Nama Alat: isian opsional (maksimal 50 karakter, boleh sama antar alat), tampil sebagai kolom dan bisa dicari.
+  Format nomor inventaris tidak berubah.
+
+### Catatan deploy
+- Jalankan `php artisan migrate` (menambah kolom `nama_alat.kode_alat`, data lama tidak diubah).
+
 ## [1.3.3] - 2026-12-01
 
 ### Baru
