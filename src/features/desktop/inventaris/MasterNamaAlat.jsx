@@ -33,6 +33,7 @@ export default function MasterNamaAlat() {
 
   const [formData, setFormData] = useState({
     nama_nama_alat: '',
+    kode_alat: '',
     standar_usia_pakai: '',
     kategori_alat_id: '',
     divisi_id: '',
@@ -64,6 +65,7 @@ export default function MasterNamaAlat() {
   const handleOpenCreate = () => {
     setFormData({
       nama_nama_alat: '',
+      kode_alat: '',
       standar_usia_pakai: '',
       kategori_alat_id: '',
       divisi_id: '',
@@ -75,6 +77,7 @@ export default function MasterNamaAlat() {
   const handleOpenEdit = (item) => {
     setFormData({
       nama_nama_alat: item.nama_nama_alat,
+      kode_alat: item.kode_alat ?? '',
       standar_usia_pakai: item.standar_usia_pakai,
       kategori_alat_id: item.kategori_alat_id || item.kategori_alat?.id_kategori_alat || '',
       divisi_id: item.divisi_id || item.divisi?.id_divisi || '',
@@ -107,6 +110,7 @@ export default function MasterNamaAlat() {
 
       const cleanedData = {
         nama_nama_alat: formData.nama_nama_alat,
+        kode_alat: formData.kode_alat.trim() || null,
         standar_usia_pakai: parseInt(formData.standar_usia_pakai) || 0,
         kategori_alat_id: formData.kategori_alat_id ? parseInt(formData.kategori_alat_id) : null,
         divisi_id: formData.divisi_id ? parseInt(formData.divisi_id) : null,
@@ -147,6 +151,7 @@ export default function MasterNamaAlat() {
   const columns = [
     indexColumn(),
     { id: 'nama_nama_alat', header: 'Nama Alat', cell: ({ row }) => row.original.nama_nama_alat, meta: { cellClassName: 'font-bold text-text-dark' } },
+    { id: 'kode_alat', header: 'Kode Alat', cell: ({ row }) => row.original.kode_alat || '-' },
     { id: 'kategori', header: 'Kategori', cell: ({ row }) => (
       <div className="flex items-center gap-2">
         <Tag size={12} className="text-brand-primary" />
@@ -187,6 +192,7 @@ export default function MasterNamaAlat() {
     getRowId: (item) => item.id,
     matchSearch: (item, q) =>
       item.nama_nama_alat?.toLowerCase().includes(q) ||
+      item.kode_alat?.toLowerCase().includes(q) ||
       item.kategori_alat?.nama_kategori?.toLowerCase().includes(q),
   });
   const f = getTableFilters(table);
@@ -258,6 +264,13 @@ export default function MasterNamaAlat() {
             placeholder="Contoh: Infusion Pump"
             required
             autoFocus
+          />
+          <Input
+            label="Kode Alat (opsional)"
+            value={formData.kode_alat}
+            onChange={setField('kode_alat')}
+            placeholder="Contoh: 10901035"
+            maxLength={50}
           />
           <div className="grid grid-cols-2 gap-4">
             <div>
