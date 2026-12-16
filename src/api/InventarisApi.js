@@ -6,6 +6,12 @@ const InventarisApi = {
     return response.data;
   },
 
+  /** Cari alat dari isi QR (nomor inventaris; boleh memuat "/" atau hanya angka). Label lama berisi ID tetap terbaca. */
+  getByNomor: async (no) => {
+    const response = await axiosClient.get('/inventaris/nomor', { params: { no } });
+    return response.data;
+  },
+
   getById: async (id) => {
     const response = await axiosClient.get(`/inventaris/${id}`);
     return response.data;

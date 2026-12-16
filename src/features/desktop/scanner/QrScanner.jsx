@@ -88,7 +88,7 @@ export default function Scanner() {
 
     try {
       // Validasi dulu ke server: QR harus milik inventaris yang ada sebelum pindah halaman.
-      const res = await InventarisApi.getById(encodeURIComponent(code));
+      const res = await InventarisApi.getByNomor(code);
       const item = res?.data || res;
       const itemId = item?.id;
 

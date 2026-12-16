@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { refreshAllData } from '../../../lib/queryClient';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Save, ArrowLeft, Upload, FileText } from 'lucide-react';
+import { Save, ArrowLeft, Upload, FileText, Pencil, AlertTriangle } from 'lucide-react';
 import InventarisApi from '../../../api/InventarisApi';
 import NamaAlatApi from '../../../api/NamaAlatApi';
 import RuanganApi from '../../../api/RuanganApi';
@@ -96,6 +96,10 @@ export default function InventarisForm() {
 
   // Ruang sekarang saat data dimuat: lokasi saat ini diubah lewat endpoint tersendiri.
   const [initialRuangSekarang, setInitialRuangSekarang] = useState('');
+  // Nomor inventaris: tambah = otomatis (bawaan) atau isi manual; edit = terkunci sampai "Ubah nomor" ditekan.
+  const [nomorManual, setNomorManual] = useState(false);
+  const [ubahNomor, setUbahNomor] = useState(false);
+  const [nomorAwal, setNomorAwal] = useState('');
 
   const yearOptions = useMemo(() => {
     const endYear = new Date().getFullYear() + 5;
@@ -176,6 +180,7 @@ export default function InventarisForm() {
 
         const ruangSekarang = data.ruangan_sekarang?.id_ruangan || data.ruangan?.id_ruangan || '';
         setInitialRuangSekarang(ruangSekarang);
+        setNomorAwal(data.no_inventaris || '');
         setFormData({
           nama_alat_id: data.nama_alat?.id || '',
           ruang_sekarang: ruangSekarang,
@@ -283,7 +288,7 @@ export default function InventarisForm() {
   // Pratinjau nomor inventaris (hanya saat tambah data).
   useEffect(() => {
     const hasRoom = formData.ruangan_id;
-    if (isEdit || !formData.nama_alat_id || !formData.tahun_pengadaan || !(isSoftware || hasRoom)) {
+    if (isEdit || nomorManual || !formData.nama_alat_id || !formData.tahun_pengadaan || !(isSoftware || hasRoom)) {
       return undefined;
     }
 
@@ -310,7 +315,19 @@ export default function InventarisForm() {
     return () => {
       cancelled = true;
     };
-  }, [formData.nama_alat_id, formData.ruangan_id, formData.tahun_pengadaan, isEdit, isSoftware]);
+  }, [formData.nama_alat_id, formData.ruangan_id, formData.tahun_pengadaan, isEdit, isSoftware, nomorManual]);
+
+  const pilihModeNomor = (manual) => {
+    if (manual === nomorManual) return;
+    setNomorManual(manual);
+    // Nomor dari mode sebelumnya dikosongkan; mode otomatis mengisinya lagi lewat pratinjau.
+    setFormData(prev => ({ ...prev, no_inventaris: '' }));
+  };
+
+  const batalUbahNomor = () => {
+    setUbahNomor(false);
+    setFormData(prev => ({ ...prev, no_inventaris: nomorAwal }));
+  };
 
   const buildPayload = () => {
     const payload = new FormData();
@@ -527,17 +544,62 @@ export default function InventarisForm() {
                 </>
               )}
 
-              <Input
-                label="No Inventaris"
-                name="no_inventaris"
-                size="sm"
-                value={formData.no_inventaris}
-                onChange={handleChange}
-                placeholder="Dibuat otomatis"
-                readOnly
-                disabled
-                className="bg-gray-50"
-              />
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-2 pl-1">
+                  <label htmlFor="no_inventaris" className="text-sm font-semibold text-[#808191]">
+                    No Inventaris
+                    {!isEdit && nomorManual && <span className="text-[#FF754C] ml-1">*</span>}
+                  </label>
+                  {!isEdit ? (
+                    <div role="group" aria-label="Cara mengisi nomor inventaris" className="-my-1.5 flex gap-0.5 rounded-lg bg-gray-100 p-0.5">
+                      {[[false, 'Otomatis'], [true, 'Isi manual']].map(([manual, teks]) => (
+                        <button
+                          key={teks}
+                          type="button"
+                          aria-pressed={nomorManual === manual}
+                          onClick={() => pilihModeNomor(manual)}
+                          className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${nomorManual === manual ? 'bg-brand-primary text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                        >
+                          {teks}
+                        </button>
+                      ))}
+                    </div>
+                  ) : ubahNomor ? (
+                    <button type="button" onClick={batalUbahNomor} className="text-xs font-bold text-[#808191] hover:text-text-dark">
+                      Batal
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => setUbahNomor(true)} className="flex items-center gap-1 text-xs font-bold text-brand-primary hover:text-brand-primary/80">
+                      <Pencil size={12} />
+                      Ubah nomor
+                    </button>
+                  )}
+                </div>
+                <Input
+                  id="no_inventaris"
+                  name="no_inventaris"
+                  size="sm"
+                  maxLength={150}
+                  value={formData.no_inventaris}
+                  onChange={handleChange}
+                  placeholder={nomorManual ? 'Mis. 3.10.01.02.001.112' : 'Dibuat otomatis'}
+                  required={!isEdit && nomorManual}
+                  disabled={isEdit ? !ubahNomor : !nomorManual}
+                />
+                {!isEdit && (
+                  <p className="mt-1.5 pl-1 text-[11px] text-[#808191]">
+                    {nomorManual
+                      ? 'Isi sesuai nomor aset resmi RS. Tidak boleh sama dengan nomor alat lain.'
+                      : 'Dibuat otomatis dari nama alat, ruangan, dan tahun pengadaan.'}
+                  </p>
+                )}
+                {isEdit && ubahNomor && formData.no_inventaris.trim() !== nomorAwal && (
+                  <p className="mt-2 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11.5px] leading-snug text-amber-800">
+                    <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                    <span>Label QR yang sudah tertempel <strong>tidak berlaku lagi</strong> setelah nomor diubah. Cetak ulang label setelah menyimpan.</span>
+                  </p>
+                )}
+              </div>
 
               <Input
                 label="Gedung"

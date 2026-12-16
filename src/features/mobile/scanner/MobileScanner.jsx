@@ -125,7 +125,7 @@ export default function MobileScanner() {
     const code = String(result.data).trim();
 
     try {
-      const itemRes = await InventarisApi.getById(code);
+      const itemRes = await InventarisApi.getByNomor(code);
       const item = itemRes.data || itemRes;
 
       if (isUserRuangan && !canUserRuanganViewItem(user, item)) {
