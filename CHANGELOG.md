@@ -2,6 +2,23 @@
 
 Aturan penomoran dan langkah rilis ada di [VERSIONING.md](VERSIONING.md). Entri terbaru di atas.
 
+## [1.5.0] - 2026-12-16
+
+### Baru
+- **Nomor inventaris manual.** Di form Tambah Alat ada pilihan **Otomatis** (bawaan, seperti sebelumnya) atau **Isi manual**, misalnya
+  memakai nomor dari label BMN (baris atas, baris bawah, atau gabungan). Nomor bebas format, maksimal 150 karakter, dan tidak boleh sama
+  dengan alat lain (huruf besar/kecil dianggap sama).
+- **Ubah nomor inventaris** di form Edit Alat lewat tautan "Ubah nomor", dengan peringatan bahwa label QR lama harus dicetak ulang.
+  Nomor di aduan milik alat itu ikut diperbarui.
+
+### Diperbaiki
+- Scanner QR (desktop dan mobile) kini membaca nomor yang **hanya berisi angka** atau **memuat garis miring** (`/`). Sebelumnya nomor angka
+  dibaca sebagai ID database dan nomor bergaris miring bisa gagal dipindai. Label QR lama tetap terbaca.
+- File QR dua nomor yang mirip (mis. `A/1` dan `A_1`) tidak lagi saling menimpa.
+
+### Catatan deploy
+- Tidak ada migrasi baru.
+
 ## [1.4.0] - 2026-12-14
 
 ### Baru
