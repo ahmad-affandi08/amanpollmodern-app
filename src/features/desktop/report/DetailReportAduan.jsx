@@ -18,6 +18,7 @@ import AlurStatus from '../../../components/detail/AlurStatus';
 import PenangananTimeline from '../../../components/detail/PenangananTimeline';
 import DetailSkeleton from '../../../components/detail/DetailSkeleton';
 import DetailNotFound from '../../../components/detail/DetailNotFound';
+import DisposisiDetail from '../../../components/DisposisiDetail';
 
 const BELUM = 'Belum Ditentukan';
 
@@ -116,6 +117,12 @@ export default function DetailReportAduan() {
           {riwayat.length > 0 && (
             <DetailSection judul="Riwayat penanganan">
               <PenangananTimeline items={riwayat} onPreview={pratinjau} />
+            </DetailSection>
+          )}
+
+          {data.disposisi_tgl && (
+            <DetailSection>
+              <DisposisiDetail disposisi={data} />
             </DetailSection>
           )}
         </div>

@@ -18,6 +18,7 @@ import AlurStatus from '../../../components/detail/AlurStatus';
 import PenangananTimeline from '../../../components/detail/PenangananTimeline';
 import DetailSkeleton from '../../../components/detail/DetailSkeleton';
 import DetailNotFound from '../../../components/detail/DetailNotFound';
+import DisposisiDetail from '../../../components/DisposisiDetail';
 
 const BELUM = 'Belum Ditentukan';
 const ada = (v) => (v && v !== '-' ? v : null);
@@ -95,6 +96,12 @@ export default function DetailReportPemeliharaan() {
           ) : (
             <DetailSection judul="Riwayat pemeriksaan">
               <p className="text-sm text-[#808191]">Belum ada pemeriksaan untuk jadwal ini.</p>
+            </DetailSection>
+          )}
+
+          {data.disposisi_tgl && (
+            <DetailSection>
+              <DisposisiDetail disposisi={data} />
             </DetailSection>
           )}
         </div>
