@@ -2,6 +2,15 @@
 
 Aturan penomoran dan langkah rilis ada di [VERSIONING.md](VERSIONING.md). Entri terbaru di atas.
 
+## [1.6.1] - 2026-12-19
+
+### Diperbaiki
+- Hasil disposisi pimpinan juga tampil di **detail laporan aduan dan pemeliharaan di akun teknisi (mobile)**, tidak hanya di report desktop.
+  Baris "Disposisi ke" di detail pemeliharaan mobile digantikan bagian disposisi yang lengkap.
+
+### Catatan deploy
+- Tidak ada migrasi baru.
+
 ## [1.6.0] - 2026-12-19
 
 ### Baru
