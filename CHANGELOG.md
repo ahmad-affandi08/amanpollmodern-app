@@ -2,6 +2,15 @@
 
 Aturan penomoran dan langkah rilis ada di [VERSIONING.md](VERSIONING.md). Entri terbaru di atas.
 
+## [1.5.1] - 2026-12-19
+
+### Diperbaiki
+- **Tautan disposisi dari WhatsApp macet di "Memuat data..."** bila dibuka tanpa login. Pemeriksaan sesi yang ditolak ikut menghapus
+  data disposisi yang sedang dimuat. Data halaman disposisi kini tidak ikut dihapus saat sesi diakhiri.
+
+### Catatan deploy
+- Tidak ada migrasi baru.
+
 ## [1.5.0] - 2026-12-16
 
 ### Baru
