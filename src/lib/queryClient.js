@@ -47,5 +47,12 @@ export const queryClient = new QueryClient({
  */
 export const refreshAllData = () => queryClient.invalidateQueries();
 
-/** Hapus seluruh cache, mis. saat login/logout agar data pengguna lain tidak terbawa. */
-export const clearAllData = () => queryClient.clear();
+/**
+ * Hapus cache data pengguna, mis. saat login/logout agar data pengguna lain tidak terbawa.
+ * Data halaman disposisi dikecualikan: diambil dengan token tautan (bukan sesi), dan halaman publik itu
+ * memeriksa sesi (401 bila tidak login) bersamaan dengan memuat data; bila ikut dihapus, halaman macet di "Memuat data...".
+ */
+export const clearAllData = () => {
+  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'disposisi' });
+  queryClient.getMutationCache().clear();
+};
