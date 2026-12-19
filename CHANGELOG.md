@@ -2,6 +2,15 @@
 
 Aturan penomoran dan langkah rilis ada di [VERSIONING.md](VERSIONING.md). Entri terbaru di atas.
 
+## [1.6.0] - 2026-12-19
+
+### Baru
+- **Hasil disposisi pimpinan** tampil di Detail Laporan Aduan dan Detail Laporan Pemeliharaan (desktop): tanggal, isi disposisi,
+  serta nama dan tanda tangan pimpinan. Bagian ini hanya muncul bila disposisi sudah diisi.
+
+### Catatan deploy
+- Tidak ada migrasi baru.
+
 ## [1.5.1] - 2026-12-19
 
 ### Diperbaiki
