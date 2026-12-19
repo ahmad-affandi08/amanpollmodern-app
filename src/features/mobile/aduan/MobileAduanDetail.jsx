@@ -16,6 +16,7 @@ import DetailPerson from '../../../components/detail/DetailPerson';
 import ExportButton from '../../../components/detail/ExportButton';
 import PenangananTimeline from '../../../components/detail/PenangananTimeline';
 import DetailSkeleton from '../../../components/detail/DetailSkeleton';
+import DisposisiDetail from '../../../components/DisposisiDetail';
 
 const BELUM = 'Belum Ditentukan';
 
@@ -130,6 +131,12 @@ export default function MobileAduanDetail() {
       {riwayat.length > 0 && (
         <DetailSection judul="Riwayat penanganan">
           <PenangananTimeline items={riwayat} onPreview={pratinjau} />
+        </DetailSection>
+      )}
+
+      {aduan.disposisi_tgl && (
+        <DetailSection>
+          <DisposisiDetail disposisi={aduan} />
         </DetailSection>
       )}
 

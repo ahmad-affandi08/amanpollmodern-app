@@ -15,6 +15,7 @@ import DetailPerson from '../../../components/detail/DetailPerson';
 import ExportButton from '../../../components/detail/ExportButton';
 import PenangananTimeline from '../../../components/detail/PenangananTimeline';
 import DetailSkeleton from '../../../components/detail/DetailSkeleton';
+import DisposisiDetail from '../../../components/DisposisiDetail';
 
 const BELUM = 'Belum Ditentukan';
 const ada = (v) => (v && v !== '-' ? v : null);
@@ -113,9 +114,6 @@ export default function MobilePemeliharaanDetail() {
               <span className="text-base font-extrabold">{rupiah(pemeliharaan.biaya)}</span>
             </DetailRow>
           )}
-          {pemeliharaan.status === 'Tindakan Lanjutan' && pemeliharaan.disposisi_nama && (
-            <DetailRow label="Disposisi ke" value={pemeliharaan.disposisi_nama} />
-          )}
         </dl>
       </DetailSection>
 
@@ -133,6 +131,12 @@ export default function MobilePemeliharaanDetail() {
       {riwayat.length > 0 && (
         <DetailSection judul="Riwayat pemeriksaan">
           <PenangananTimeline items={riwayat} onPreview={(gambar) => setTtdPreview(gambar)} />
+        </DetailSection>
+      )}
+
+      {pemeliharaan.disposisi_tgl && (
+        <DetailSection>
+          <DisposisiDetail disposisi={pemeliharaan} />
         </DetailSection>
       )}
 
